@@ -35,12 +35,7 @@
   #result, #dayDone { text-align:center; border-radius:17px; padding:1.25rem; margin-bottom:1rem; background:var(--soft); border:1px solid #d8e3d0; }
   #big { font-size:3.8rem; font-weight:900; line-height:1.2; margin:0; color:var(--accent); }
   textarea { width:100%; font:inherit; min-height:7rem; background:var(--card); color:var(--fg); border-radius:1rem; }
-  #hints { display:flex; gap:.75rem; overflow-x:auto; scroll-snap-type:x mandatory; margin-bottom:.5rem; scrollbar-width:none; }
-  #hints li { flex:0 0 100%; min-width:0; scroll-snap-align:start; margin:0; min-height:7.5rem; }
-  #dots { display:flex; justify-content:center; gap:.4rem; margin-bottom:1rem; }
-  #dots span { width:2rem; height:.45rem; border-radius:1rem; background:var(--edge); }
-  #dots span.open { background:#a9b8a6; }
-  #dots span.now { background:var(--accent); }
+  #hints li { font-size:1.2rem; border:1px solid var(--edge); }
   textarea#message { min-height:8rem; padding:1rem; border:2px solid var(--line); margin-bottom:.7rem; }
   details { margin:1rem 0; }
   .after { margin-top:2.5rem; }
@@ -134,7 +129,6 @@
   <div id="game" hidden>
     <h1 id="gameTitle"></h1>
     <ol id="hints" aria-label="רמזים"></ol>
-    <div id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
     <div id="play">
       <button type="button" id="mic" hidden>לענות בקול</button>
@@ -370,19 +364,9 @@
     $("hints").appendChild(li);
     return li;
   }
-  function showDots() {
-    var list = $("hints"), count = list.children.length;
-    var width = count ? list.children[0].offsetWidth + 12 : 1;
-    var now = Math.min(count - 1, Math.round(Math.abs(list.scrollLeft) / width));
-    Array.prototype.forEach.call($("dots").children, function (dot, i) {
-      dot.className = i === now ? "now" : i < count ? "open" : "";
-    });
-  }
   function showHint(li) {
-    li.scrollIntoView({ block: "nearest", inline: "start" });
-    showDots();
+    li.scrollIntoView({ block: "nearest" });
   }
-  $("hints").addEventListener("scroll", showDots);
 
   function updateMore(shown) {
     $("more").hidden = shown >= 4;
