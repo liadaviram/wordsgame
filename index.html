@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תגידו מילה</title>
+<meta name="claude:search" content="שלוש חידות מילים יומיות בעברית: מי אני, כפל פנים וחוט מקשר. בכל חידה ארבעה רמזים, מהקשה לקל. מותאם לקוראי מסך כמו VoiceOver ו-TalkBack.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap">
+<style>
+  :root { --bg:#0e0b1f; --fg:#fff; --card:#1d1838; --line:#9d93c9; --accent:#c6ff4a; --ink:#110d22;
+          --font:"Rubik", system-ui, sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(90% 40% at 80% 0%, #3b1d7a 0%, transparent 100%) no-repeat, var(--bg); color:var(--fg); font:1.1rem/1.6 var(--font); }
+  main { max-width:32rem; margin:0 auto; padding:1.25rem; }
+  h1, h2 { line-height:1.15; margin:0 0 .5rem; font-weight:900; letter-spacing:-.02em; }
+  h1 { font-size:2rem; }
+  h2 { font-size:1.5rem; }
+  .masthead { margin:1rem 0 1.5rem; }
+  .masthead h1 { font-size:clamp(2.6rem, 13vw, 3.8rem); background:linear-gradient(90deg,#c6ff4a,#3ee6d0); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .masthead p { margin:0; color:#cfc8f0; }
+  button, input { font:inherit; width:100%; min-height:3.5rem; border-radius:2rem; }
+  button { border:0; background:var(--card); color:var(--fg); margin-bottom:.7rem; cursor:pointer; font-weight:600; }
+  button.primary { background:var(--accent); color:var(--ink); font-weight:900; }
+  .tile { display:block; text-align:start; padding:1.4rem; border-radius:1.75rem; color:var(--ink); transition:transform .15s; }
+  .tile:active { transform:scale(.97); }
+  .tile strong { display:block; font-size:1.9rem; font-weight:900; line-height:1.2; }
+  .tile span { display:block; font-weight:400; }
+  .tile .status { font-weight:600; margin-top:.8rem; display:inline-block; background:#ffffffb3; border-radius:2rem; padding:.1rem .8rem; }
+  #tile-who { background:linear-gradient(135deg,#ff8fc7,#ffb26b); }
+  #tile-double { background:linear-gradient(135deg,#6ee7ff,#a5a0ff); }
+  #tile-link { background:linear-gradient(135deg,#d8ff5c,#3ee6b0); }
+  #mic { display:block; width:11rem; height:11rem; border-radius:50%; margin:1rem auto; font-size:1.35rem; line-height:1.3; background:linear-gradient(135deg,#d8ff5c,#3ee6d0); color:var(--ink); font-weight:900; box-shadow:0 0 0 .6rem #c6ff4a26; }
+  #mic.listening { background:linear-gradient(135deg,#ff8fc7,#ffb26b); animation:pulse 1s infinite; }
+  input { padding:0 1.25rem; border:2px solid var(--line); background:var(--card); color:var(--fg); margin-bottom:.7rem; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  label { display:block; font-weight:600; margin-bottom:.3rem; }
+  ol { list-style:none; padding:0; margin:1rem 0; }
+  li { font-size:1.35rem; line-height:1.45; font-weight:600; background:var(--card); border-radius:1.5rem; padding:1rem 1.25rem; margin-bottom:.7rem; }
+  #feedback { min-height:1.6em; font-weight:600; text-align:center; }
+  .numbers { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; text-align:center; margin:1.25rem 0; }
+  .numbers span { background:var(--card); border-radius:1.25rem; padding:.7rem .2rem; }
+  .numbers b { display:block; font-size:1.8rem; font-weight:900; line-height:1.1; color:var(--accent); }
+  .numbers small { display:block; font-size:.8rem; line-height:1.3; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  #result, #dayDone { text-align:center; border-radius:1.75rem; padding:1.25rem; margin-bottom:1rem; background:var(--card); }
+  #big { font-size:3.8rem; font-weight:900; line-height:1.2; margin:0; color:var(--accent); }
+  textarea { width:100%; font:inherit; min-height:7rem; background:var(--card); color:var(--fg); border-radius:1rem; }
+  #shareMenu { text-align:center; margin-bottom:1rem; }
+  #shareMenu a { display:block; min-height:3.5rem; line-height:3.5rem; border-radius:2rem; margin-bottom:.7rem; background:var(--card); border:2px solid var(--line); color:var(--fg); font-weight:600; text-decoration:none; }
+  #shareMenu #toWhatsapp { background:#25d366; border-color:#25d366; color:var(--ink); font-weight:900; }
+  details { margin:1rem 0; }
+  .after { margin-top:2.5rem; }
+  .confetti { position:fixed; top:-1rem; width:.6rem; height:1rem; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  @keyframes pop { from { transform:scale(.7); } 70% { transform:scale(1.04); } to { transform:scale(1); } }
+  @keyframes shake { 25% { transform:translateX(-.6rem); } 75% { transform:translateX(.6rem); } }
+  @keyframes pulse { 50% { box-shadow:0 0 0 1.4rem #ff8fc726; } }
+  .pop { animation:pop .4s ease-out; }
+  .shake { animation:shake .25s 2; }
+  @media (prefers-reduced-motion: reduce) { .pop, .shake, #mic.listening { animation:none; } .confetti { display:none; } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div id="home" hidden>
+    <header class="masthead">
+      <h1 id="homeTitle" tabindex="-1">תגידו מילה</h1>
+      <p id="date"></p>
+    </header>
+    <section id="dayDone" hidden>
+      <h2 id="dayDoneText"></h2>
+      <button type="button" id="shareDay" class="primary">לשתף את היום שלי</button>
+    </section>
+    <div id="tiles"></div>
+    <div id="homeStats"></div>
+    <details>
+      <summary>איך משחקים</summary>
+      <p>כל יום שלוש חידות, ובכל אחת מחפשים מילה אחת לפי ארבעה רמזים, מהקשה לקל. ניחוש שגוי לא מוריד נקודות. פתרון ברמז הראשון שווה 100 נקודות, בשני 75, בשלישי 50 וברביעי 25.</p>
+    </details>
+    <button type="button" id="sound" aria-label="צלילים" aria-pressed="true">צלילים</button>
+    <button type="button" id="reset">לאפס את הנתונים שלי</button>
+    <p id="resetStatus" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="game" hidden>
+    <h1 id="gameTitle"></h1>
+    <ol id="hints" aria-label="רמזים"></ol>
+
+    <div id="play">
+      <button type="button" id="mic" hidden>לענות בקול</button>
+      <form id="form">
+        <label for="guess">הניחוש שלכם</label>
+        <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button type="submit" class="primary">לנחש</button>
+      </form>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <p id="noVoice">בדפדפן הזה אין מענה קולי. אפשר להקליד, או להשתמש במיקרופון של המקלדת.</p>
+      <button type="button" id="more"></button>
+      <button type="button" id="reveal">לוותר ולגלות את המילה</button>
+      <button type="button" id="typeInstead" hidden>להקליד במקום</button>
+    </div>
+
+    <section id="result" hidden>
+      <p id="big" aria-hidden="true"></p>
+      <h2 id="resultTitle" tabindex="-1"></h2>
+      <p id="outro"></p>
+      <button type="button" id="share" class="primary">לאתגר חברים בחידה הזאת</button>
+      <button type="button" id="next"></button>
+      <div id="resultStats"></div>
+    </section>
+
+    <div class="after">
+      <p id="about"></p>
+      <button type="button" id="back">לכל החידות</button>
+    </div>
+  </div>
+
+  <section id="shareMenu" aria-labelledby="shareTitle" hidden>
+    <h2 id="shareTitle" tabindex="-1">איפה לשתף?</h2>
+    <a id="toWhatsapp" target="_blank" rel="noopener">וואטסאפ</a>
+    <a id="toTelegram" target="_blank" rel="noopener">טלגרם</a>
+    <a id="toSms" target="_blank" rel="noopener">הודעת SMS</a>
+    <a id="toMail" target="_blank" rel="noopener">מייל</a>
+    <button type="button" id="toOther" hidden>אפליקציה אחרת</button>
+    <button type="button" id="toCopy">להעתיק את הטקסט</button>
+  </section>
+  <p id="shareStatus" role="status" aria-live="polite"></p>
+  <textarea id="shareText" aria-label="טקסט לשיתוף" readonly hidden></textarea>
+</main>
+
+<script src="puzzles.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TYPES = {
+    who: { name: "מי אני?", rule: "מושג או תופעה מדברים על עצמם. מי הם?" },
+    double: { name: "כפל פנים", rule: "מילה אחת, שתי משמעויות." },
+    link: { name: "חוט מקשר", rule: "מילה אחת משלימה ארבעה צירופים." }
+  };
+  var ORDER = ["who", "double", "link"];
+  var RANKS = ["מבריק!", "חד מאוד!", "יפה!", "הגעתם!"];
+  var POINTS = [100, 75, 50, 25];
+  var ORDINAL = ["הראשון", "השני", "השלישי", "הרביעי"];
+  var LAUNCH = Date.UTC(2026, 11, 14);
+  var PUBLIC_URL = /github\.io$/.test(location.hostname)
+    ? location.origin + location.pathname
+    : "https://claude.ai/artifact/6drPdsxTnhgQJrzY347nWr";
+
+  var now = new Date();
+  var today = Math.max(Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - LAUNCH) / 86400000), 0) + 1;
+  var current = null; // { day, type, id, data }
+
+  function load(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  // נשמר גם בזיכרון, למקרה שהדפדפן חוסם אחסון
+  var state = load("tl-state", {});
+  var streak = load("tl-streak", { count: 0, last: 0, best: 0 });
+
+  function dateText(day) {
+    return new Date(LAUNCH + (day - 1) * 86400000)
+      .toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  }
+  function puzzleData(day, type) { return window.DAYS[(day - 1) % window.DAYS.length][type]; }
+  function entry(day, type) { return state["d" + day + "-" + type]; }
+
+  /* צלילים וחגיגה */
+  var soundOn = load("kl-sound", true), audio = null;
+  var SOUNDS = { win: [523, 659, 784, 1047, 784, 1047], close: [440, 554], wrong: [220, 175], hint: [660] };
+  function play(name) {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume();
+      SOUNDS[name].forEach(function (freq, i) {
+        var t = audio.currentTime + i * 0.11;
+        var osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        osc.connect(gain); gain.connect(audio.destination);
+        osc.start(t); osc.stop(t + 0.22);
+      });
+    } catch (e) {}
+  }
+  function confetti() {
+    var colors = ["#14643f", "#cfe8c4", "#ffb347", "#8ea2ff"];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement("span");
+      c.className = "confetti";
+      c.setAttribute("aria-hidden", "true");
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+      c.style.animationDelay = Math.random() * 0.5 + "s";
+      c.addEventListener("animationend", function () { this.remove(); });
+      document.body.appendChild(c);
+    }
+  }
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function announce(el, text) {
+    el.textContent = "";
+    setTimeout(function () { el.textContent = text; }, 150);
+  }
+
+  /* סטטיסטיקה: תצוגה של מספרים, ולקורא מסך משפט אחד */
+  function showStats(box) {
+    var all = Object.keys(state).map(function (k) { return state[k]; });
+    var solved = all.filter(function (e) { return e.won; }).length;
+    var total = all.reduce(function (sum, e) { return sum + (e.points || 0); }, 0);
+    var run = streak.last >= today - 1 ? streak.count : 0;
+    var items = [[total, "נקודות"], [solved, "פתרונות"], [run, "רצף ימים"], [streak.best, "רצף שיא"]];
+    box.innerHTML = "<p class=\"sr\">" +
+      items.map(function (i) { return i[1] + ": " + i[0]; }).join(". ") +
+      "</p><div class=\"numbers\" aria-hidden=\"true\">" +
+      items.map(function (i) { return "<span><b>" + Number(i[0]) + "</b><small>" + i[1] + "</small></span>"; }).join("") +
+      "</div>";
+  }
+
+  /* ניתוב: #home או #d3-who */
+  function go(hash) {
+    if (location.hash === hash) route(); else location.hash = hash;
+  }
+  function route() {
+    var m = /^#d(\d+)-(who|double|link)$/.exec(location.hash);
+    $("shareStatus").textContent = "";
+    $("shareText").hidden = true;
+    $("shareMenu").hidden = true;
+    if (m && +m[1] >= 1 && +m[1] <= today) openPuzzle(+m[1], m[2]);
+    else openHome();
+    window.scrollTo(0, 0);
+  }
+
+  function openHome() {
+    stopListening();
+    current = null;
+    $("game").hidden = true;
+    $("home").hidden = false;
+    document.title = "תגידו מילה";
+    $("date").textContent = "3 מילים ביום. " + dateText(today);
+    $("tiles").textContent = "";
+    var done = 0, points = 0;
+    ORDER.forEach(function (type) {
+      var e = entry(today, type);
+      var status = "עוד לא נפתרה";
+      if (e && e.done) {
+        done++; points += e.points;
+        status = e.won ? "נפתרה ברמז " + ORDINAL[e.shown - 1] + ", " + e.points + " נקודות" : "המילה נחשפה";
+      } else if (e && e.shown > 1) status = "באמצע, רמז " + e.shown + " מתוך 4";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.id = "tile-" + type;
+      b.innerHTML = "<strong></strong><span></span><span class=\"status\"></span>";
+      b.children[0].textContent = TYPES[type].name;
+      b.children[1].textContent = TYPES[type].rule;
+      b.children[2].textContent = status;
+      b.addEventListener("click", function () {
+        go("#d" + today + "-" + type);
+        setTimeout(focusGame, 100);
+      });
+      $("tiles").appendChild(b);
+    });
+    $("dayDone").hidden = done < 3;
+    $("dayDoneText").textContent = "סיימתם את היום: " + points + " מתוך 300 נקודות.";
+    showStats($("homeStats"));
+  }
+
+  function focusGame() {
+    if (!current) return;
+    var target = state[current.id] && state[current.id].done ? $("resultTitle") : $("hints").lastChild;
+    if (target) target.focus();
+  }
+
+  function addHint(index) {
+    var li = document.createElement("li");
+    li.tabIndex = -1;
+    li.textContent = "רמז " + (index + 1) + " מתוך 4: " + current.data.hints[index];
+    $("hints").appendChild(li);
+    return li;
+  }
+  function updateMore(shown) {
+    $("more").hidden = shown >= 4;
+    if (shown < 4) $("more").textContent = "לרמז הבא, פתרון יהיה שווה " + POINTS[shown];
+  }
+
+  function openPuzzle(day, type) {
+    var id = "d" + day + "-" + type;
+    current = { day: day, type: type, id: id, data: puzzleData(day, type) };
+    var e = state[id] || { shown: 1, done: false, won: false, points: 0 };
+    state[id] = e;
+    stopListening();
+    $("home").hidden = true;
+    $("game").hidden = false;
+    document.title = TYPES[type].name + " תגידו מילה";
+    $("gameTitle").textContent = TYPES[type].name;
+    $("about").textContent = TYPES[type].rule + " החידה של " + dateText(day) + ".";
+    $("hints").textContent = "";
+    $("guess").value = "";
+    $("feedback").textContent = "";
+    for (var i = 0; i < e.shown; i++) addHint(i);
+    updateMore(e.shown);
+    $("play").hidden = e.done;
+    $("result").hidden = !e.done;
+    if (e.done) showResult();
+  }
+
+  function showResult() {
+    var e = state[current.id], p = current.data;
+    $("big").textContent = e.won ? p.answer : "🙈";
+    $("resultTitle").textContent = e.won
+      ? RANKS[e.shown - 1] + " " + p.answer + ". פתרתם ברמז " + ORDINAL[e.shown - 1] + ", " + e.points + " נקודות."
+      : "המילה הייתה: " + p.answer + ".";
+    $("outro").textContent = p.outro;
+    var left = ORDER.filter(function (t) { var o = entry(today, t); return t !== current.type && !(o && o.done); });
+    $("next").textContent = left.length ? "לחידה הבאה: " + TYPES[left[0]].name : "לסיכום היום";
+    $("next").onclick = function () {
+      go(left.length ? "#d" + today + "-" + left[0] : "#home");
+      setTimeout(left.length ? focusGame : function () { $("homeTitle").focus(); }, 100);
+    };
+    showStats($("resultStats"));
+  }
+
+  function finish(won) {
+    var e = state[current.id];
+    e.done = true;
+    e.won = won;
+    e.points = won ? POINTS[e.shown - 1] : 0;
+    save("tl-state", state);
+    // רצף: יום שבו נפתרה לפחות חידה אחת של אותו יום
+    if (won && current.day === today && streak.last !== today) {
+      streak.count = streak.last === today - 1 ? streak.count + 1 : 1;
+      streak.last = today;
+      streak.best = Math.max(streak.best, streak.count);
+      save("tl-streak", streak);
+    }
+    $("play").hidden = true;
+    $("result").hidden = false;
+    showResult();
+    replay($("result"), "pop");
+    if (won) { play("win"); confetti(); }
+    $("resultTitle").focus();
+  }
+
+  /* ניחוש */
+  function clean(s) {
+    return s.replace(/[֑-ׇ]/g, "")
+            .replace(/[.,!?;:"'׳״‎‏]/g, "")
+            .replace(/[-־]/g, " ")
+            .replace(/\s+/g, " ").trim();
+  }
+  // בודקים את הניחוש כמו שהוא, ואם לא התאים אז בלי ה' הידיעה
+  function forms(s) {
+    var c = clean(s);
+    return c.charAt(0) === "ה" ? [c, c.slice(1)] : [c];
+  }
+
+  // מקבל כמה פירושים אפשריים של אותו ניחוש (בדיבור יש כמה)
+  function judge(guesses, spoken) {
+    if (!current || state[current.id].done) return;
+    var p = current.data;
+    var all = [];
+    guesses.forEach(function (g) {
+      all = all.concat(forms(clean(g).replace(/^(זה|זאת|התשובה היא) /, "")));
+    });
+    if (!all[0]) { announce($("feedback"), "לא קיבלתי מילה. נסו שוב."); return; }
+    if (all.some(function (t) { return p.accept.indexOf(t) !== -1; })) { finish(true); return; }
+    var message = null;
+    all.forEach(function (t) {
+      if (!message && Object.prototype.hasOwnProperty.call(p.close, t)) message = p.close[t];
+    });
+    play(message ? "close" : "wrong");
+    replay($(spoken ? "mic" : "guess"), "shake");
+    announce($("feedback"), (spoken ? "שמעתי: " : "") + all[0] + ". " + (message || "לא זו המילה. נסו שוב או בקשו רמז."));
+  }
+
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    judge([$("guess").value], false);
+    $("guess").value = "";
+  });
+
+  /* מענה בקול */
+  // בתוך מסגרת (כמו בקישור של claude.ai) המיקרופון חסום
+  var Recognition = window.self === window.top && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  var listening = null;
+
+  function showTyping(open) {
+    $("form").hidden = !open;
+    $("typeInstead").hidden = open || !Recognition;
+  }
+  function voiceOff(message) {
+    Recognition = null;
+    $("mic").hidden = true;
+    $("noVoice").hidden = false;
+    showTyping(true);
+    announce($("feedback"), message);
+  }
+  function stopListening() {
+    if (!listening) return;
+    var r = listening;
+    listening = null;
+    $("mic").classList.remove("listening");
+    try { r.abort(); } catch (e) {}
+  }
+  $("mic").addEventListener("click", function () {
+    if (listening) { stopListening(); return; }
+    // טקסט הכפתור לא משתנה בזמן ההאזנה, כדי שקורא המסך לא ידבר לתוך המיקרופון
+    $("feedback").textContent = "";
+    var r = new Recognition(), heard = false, failed = false;
+    r.lang = "he-IL";
+    r.maxAlternatives = 5;
+    r.interimResults = false;
+    r.onresult = function (ev) {
+      heard = true;
+      var list = ev.results[ev.results.length - 1];
+      var guesses = [];
+      for (var i = 0; i < list.length; i++) guesses.push(list[i].transcript);
+      stopListening();
+      judge(guesses, true);
+    };
+    r.onerror = function (ev) {
+      if (ev.error === "aborted") return;
+      failed = true;
+      stopListening();
+      if (ev.error === "no-speech") announce($("feedback"), "לא שמעתי. לחצו שוב ואמרו את המילה.");
+      else voiceOff("המענה הקולי לא זמין כאן. אפשר להקליד.");
+    };
+    r.onend = function () {
+      if (listening !== r) return;
+      stopListening();
+      if (!heard && !failed) announce($("feedback"), "לא שמעתי. לחצו שוב ואמרו את המילה.");
+    };
+    play("hint");
+    try {
+      r.start();
+      listening = r;
+      $("mic").classList.add("listening");
+    } catch (e) { voiceOff("המענה הקולי לא זמין כאן. אפשר להקליד."); }
+  });
+  $("typeInstead").addEventListener("click", function () {
+    stopListening();
+    showTyping(true);
+    $("guess").focus();
+  });
+
+  $("mic").hidden = !Recognition;
+  $("noVoice").hidden = !!Recognition;
+  showTyping(!Recognition);
+
+  $("more").addEventListener("click", function () {
+    var e = state[current.id];
+    if (e.shown >= 4) return;
+    play("hint");
+    var li = addHint(e.shown);
+    e.shown++;
+    save("tl-state", state);
+    updateMore(e.shown);
+    li.focus();
+  });
+  $("reveal").addEventListener("click", function () { stopListening(); finish(false); });
+  $("back").addEventListener("click", function () {
+    go("#home");
+    setTimeout(function () { $("homeTitle").focus(); }, 100);
+  });
+
+  /* שיתוף */
+  // פותח רשימת אפליקציות מתחת לכפתור שנלחץ
+  var shareText = "";
+  function share(text, button) {
+    shareText = text;
+    var t = encodeURIComponent(text);
+    var link = text.split("\n").pop();
+    var message = encodeURIComponent(text.slice(0, -link.length).trim());
+    $("toWhatsapp").href = "https://wa.me/?text=" + t;
+    $("toTelegram").href = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + message;
+    $("toSms").href = "sms:?&body=" + t;
+    $("toMail").href = "mailto:?subject=" + encodeURIComponent("תגידו מילה") + "&body=" + t;
+    // תפריט השיתוף של הטלפון לא זמין בתוך מסגרת
+    $("toOther").hidden = !(navigator.share && window.self === window.top);
+    $("shareStatus").textContent = "";
+    $("shareText").hidden = true;
+    button.parentNode.insertBefore($("shareMenu"), button.nextSibling);
+    $("shareMenu").hidden = false;
+    $("shareTitle").focus();
+  }
+  $("toOther").addEventListener("click", function () {
+    navigator.share({ text: shareText }).catch(function () {});
+  });
+  $("toCopy").addEventListener("click", function () {
+    function manual() {
+      $("shareText").value = shareText;
+      $("shareText").hidden = false;
+      $("shareText").focus();
+      $("shareText").select();
+      announce($("shareStatus"), "לא הצלחתי להעתיק אוטומטית. הטקסט מסומן, אפשר להעתיק אותו.");
+    }
+    if (!navigator.clipboard) { manual(); return; }
+    navigator.clipboard.writeText(shareText).then(function () {
+      announce($("shareStatus"), "הועתק עם קישור.");
+    }, manual);
+  });
+  function result(e) {
+    return e.won ? "פתרתי ברמז " + ORDINAL[e.shown - 1] : "לא פתרתי";
+  }
+  $("share").addEventListener("click", function () {
+    var e = state[current.id];
+    share("תגידו מילה, " + TYPES[current.type].name + " " + dateText(current.day) + ".\n" +
+      result(e) + ". תצליחו יותר?\n" + PUBLIC_URL + "#" + current.id, this);
+  });
+  $("shareDay").addEventListener("click", function () {
+    var lines = ORDER.map(function (t) { return TYPES[t].name + ": " + result(entry(today, t)); });
+    share("תגידו מילה, " + dateText(today) + ".\n" + lines.join("\n") + "\n" + PUBLIC_URL, this);
+  });
+
+  function showSound() {
+    $("sound").setAttribute("aria-pressed", soundOn);
+    $("sound").textContent = soundOn ? "צלילים 🔊" : "צלילים 🔇";
+  }
+  $("sound").addEventListener("click", function () {
+    soundOn = !soundOn; save("kl-sound", soundOn); showSound(); play("hint");
+  });
+
+  // איפוס בשתי לחיצות, כדי שלא יקרה בטעות
+  var armed = false;
+  $("reset").addEventListener("click", function () {
+    if (!armed) {
+      armed = true;
+      $("reset").textContent = "ללחוץ שוב כדי לאפס";
+      announce($("resetStatus"), "כל הניקוד והרצף יימחקו. לחצו שוב לאישור.");
+      return;
+    }
+    armed = false;
+    state = {};
+    streak = { count: 0, last: 0, best: 0 };
+    try { ["tl-state", "tl-streak", "kl-scores", "kl-streak"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    $("reset").textContent = "לאפס את הנתונים שלי";
+    openHome();
+    announce($("resetStatus"), "הנתונים אופסו.");
+  });
+
+  window.addEventListener("hashchange", route);
+  showSound();
+  route();
+})();
+</script>
+</body>
+</html>
