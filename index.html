@@ -136,6 +136,7 @@
 </main>
 
 <script src="puzzles.js"></script>
+<script src="puzzles-more.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -182,6 +183,29 @@
   // נשמר גם בזיכרון, למקרה שהדפדפן חוסם אחסון
   var state = load("tl-state", {});
   var streak = load("tl-streak", { count: 0, last: 0, best: 0 });
+
+  // מרחיבים את הפורמט המקוצר לימים מלאים
+  function expand(type, row) {
+    var accept = row[0].split("|"), answer = accept[0], items = row.slice(1);
+    var data = { answer: answer, accept: accept, hints: items, close: {}, outro: "" };
+    if (type === "link") {
+      data.hints = items.map(function (phrase) {
+        var words = phrase.split(" ");
+        return words[0] === answer
+          ? "המילה באה לפני \"" + words.slice(1).join(" ") + "\"."
+          : "המילה באה אחרי \"" + words.slice(0, -1).join(" ") + "\".";
+      });
+      data.outro = "הצירופים המלאים: " + items.join(", ") + ".";
+    }
+    return data;
+  }
+  (window.MORE ? window.MORE.who : []).forEach(function (row, i) {
+    window.DAYS.push({
+      who: expand("who", row),
+      double: expand("double", window.MORE.double[i]),
+      link: expand("link", window.MORE.link[i])
+    });
+  });
 
   function dateText(day) {
     return new Date(LAUNCH + (day - 1) * 86400000)
