@@ -45,6 +45,13 @@
   #result, #dayDone { text-align:center; border-radius:1.75rem; padding:1.25rem; margin-bottom:1rem; background:var(--card); }
   #big { font-size:3.8rem; font-weight:900; line-height:1.2; margin:0; color:var(--accent); }
   textarea { width:100%; font:inherit; min-height:7rem; background:var(--card); color:var(--fg); border-radius:1rem; }
+  #hints { display:flex; gap:.75rem; overflow-x:auto; scroll-snap-type:x mandatory; margin-bottom:.5rem; scrollbar-width:none; }
+  #hints li { flex:0 0 100%; min-width:0; scroll-snap-align:start; margin:0; min-height:7.5rem; }
+  #dots { display:flex; justify-content:center; gap:.4rem; margin-bottom:1rem; }
+  #dots span { width:2rem; height:.45rem; border-radius:1rem; background:var(--card); }
+  #dots span.open { background:var(--line); }
+  #dots span.now { background:var(--accent); }
+  textarea#message { min-height:8rem; padding:1rem; border:2px solid var(--line); margin-bottom:.7rem; }
   details { margin:1rem 0; }
   .after { margin-top:2.5rem; }
   .confetti { position:fixed; top:-1rem; width:.6rem; height:1rem; pointer-events:none; animation:fall linear forwards; }
@@ -75,7 +82,18 @@
       <summary>איך משחקים</summary>
       <p>כל יום שלוש חידות, ובכל אחת מחפשים מילה אחת לפי ארבעה רמזים, מהקשה לקל. ניחוש שגוי לא מוריד נקודות. פתרון ברמז הראשון שווה 100 נקודות, בשני 75, בשלישי 50 וברביעי 25.</p>
     </details>
-    <button type="button" id="sound" aria-label="צלילים" aria-pressed="true">צלילים</button>
+    <details id="contact" hidden>
+      <summary>יצירת קשר</summary>
+      <form id="contactForm">
+        <label for="message">מה רציתם לספר לנו?</label>
+        <textarea id="message" required></textarea>
+        <label for="replyTo">אימייל לתשובה, לא חובה</label>
+        <input id="replyTo" type="email" autocomplete="email" dir="ltr">
+        <button type="submit" class="primary">לשלוח</button>
+      </form>
+      <p id="contactStatus" role="status" aria-live="polite"></p>
+    </details>
+<button type="button" id="sound" aria-label="צלילים" aria-pressed="true">צלילים</button>
     <button type="button" id="reset">לאפס את הנתונים שלי</button>
     <p id="resetStatus" role="status" aria-live="polite"></p>
   </div>
@@ -83,6 +101,7 @@
   <div id="game" hidden>
     <h1 id="gameTitle"></h1>
     <ol id="hints" aria-label="רמזים"></ol>
+    <div id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
     <div id="play">
       <button type="button" id="mic" hidden>לענות בקול</button>
@@ -125,6 +144,21 @@
     double: { name: "כפל פנים", rule: "מילה אחת, שתי משמעויות." },
     link: { name: "חוט מקשר", rule: "מילה אחת משלימה ארבעה צירופים." }
   };
+  // להפעלה ממלאים: מפתח מ-web3forms.com, וקוד אתר מ-goatcounter.com
+  var CONFIG = { contactKey: "", analyticsCode: "" };
+  // מדידה ושליחה רק באתר הציבורי, כדי שבדיקות מקומיות לא ייספרו
+  var LIVE = /github\.io$/.test(location.hostname);
+  function track(name) {
+    if (LIVE && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, event: true });
+  }
+  if (LIVE && CONFIG.analyticsCode) {
+    var gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "https://gc.zgo.at/count.js";
+    gc.setAttribute("data-goatcounter", "https://" + CONFIG.analyticsCode + ".goatcounter.com/count");
+    document.body.appendChild(gc);
+  }
+
   var ORDER = ["who", "double", "link"];
   var RANKS = ["מבריק!", "חד מאוד!", "יפה!", "הגעתם!"];
   var POINTS = [100, 75, 50, 25];
@@ -271,6 +305,20 @@
     $("hints").appendChild(li);
     return li;
   }
+  function showDots() {
+    var list = $("hints"), count = list.children.length;
+    var width = count ? list.children[0].offsetWidth + 12 : 1;
+    var now = Math.min(count - 1, Math.round(Math.abs(list.scrollLeft) / width));
+    Array.prototype.forEach.call($("dots").children, function (dot, i) {
+      dot.className = i === now ? "now" : i < count ? "open" : "";
+    });
+  }
+  function showHint(li) {
+    li.scrollIntoView({ block: "nearest", inline: "start" });
+    showDots();
+  }
+  $("hints").addEventListener("scroll", showDots);
+
   function updateMore(shown) {
     $("more").hidden = shown >= 4;
     if (shown < 4) $("more").textContent = "לרמז הבא, פתרון יהיה שווה " + POINTS[shown];
@@ -279,6 +327,7 @@
   function openPuzzle(day, type) {
     var id = "d" + day + "-" + type;
     current = { day: day, type: type, id: id, data: puzzleData(day, type) };
+    if (!state[id]) track("open-" + type);
     var e = state[id] || { shown: 1, done: false, won: false, points: 0 };
     state[id] = e;
     stopListening();
@@ -292,6 +341,7 @@
     $("feedback").textContent = "";
     for (var i = 0; i < e.shown; i++) addHint(i);
     updateMore(e.shown);
+    showHint($("hints").lastChild);
     $("play").hidden = e.done;
     $("result").hidden = !e.done;
     if (e.done) showResult();
@@ -316,6 +366,7 @@
   function finish(won) {
     var e = state[current.id];
     e.done = true;
+    track((won ? "solved-" + current.type + "-hint" + e.shown : "gaveup-" + current.type));
     e.won = won;
     e.points = won ? POINTS[e.shown - 1] : 0;
     save("tl-state", state);
@@ -351,6 +402,7 @@
   function judge(guesses, spoken) {
     if (!current || state[current.id].done) return;
     var p = current.data;
+    track(spoken ? "answer-voice" : "answer-typed");
     var all = [];
     guesses.forEach(function (g) {
       all = all.concat(forms(clean(g).replace(/^(זה|זאת|התשובה היא) /, "")));
@@ -438,7 +490,9 @@
     e.shown++;
     save("tl-state", state);
     updateMore(e.shown);
-    li.focus();
+    showHint(li);
+    li.focus({ preventScroll: true });
+    track("hint-" + current.type + "-" + e.shown);
   });
   $("reveal").addEventListener("click", function () { stopListening(); finish(false); });
   $("back").addEventListener("click", function () {
@@ -449,6 +503,7 @@
   /* שיתוף */
   // פותח את חלון השיתוף של הטלפון; אם אין כזה, מעתיק את ההודעה
   function share(text) {
+    track("share");
     $("shareStatus").textContent = "";
     $("shareText").hidden = true;
     function manual() {
@@ -516,6 +571,26 @@
     $("reset").textContent = "לאפס את הנתונים שלי";
     openHome();
     announce($("resetStatus"), "הנתונים אופסו.");
+  });
+
+  $("contact").hidden = !CONFIG.contactKey;
+  $("contactForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var text = $("message").value.trim();
+    if (!text) { announce($("contactStatus"), "כתבו הודעה לפני השליחה."); return; }
+    announce($("contactStatus"), "שולח...");
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ access_key: CONFIG.contactKey, subject: "הודעה מתגידו מילה", message: text, email: $("replyTo").value.trim() || undefined })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data.success) throw new Error();
+      $("contactForm").reset();
+      announce($("contactStatus"), "ההודעה נשלחה. תודה!");
+      track("contact-sent");
+    }).catch(function () {
+      announce($("contactStatus"), "ההודעה לא נשלחה. נסו שוב מאוחר יותר.");
+    });
   });
 
   window.addEventListener("hashchange", route);
