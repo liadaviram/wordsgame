@@ -82,6 +82,7 @@
   #homeStats .numbers small { font-size:.8125rem; font-weight:500; line-height:17px; color:var(--muted); }
   .options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:20px; padding-top:20px; border-top:1px solid var(--edge); }
   .options button { display:flex; justify-content:center; align-items:center; gap:6px; min-height:48px; margin:0; padding:6px 8px; border-radius:17px; font-size:.875rem; font-weight:700; line-height:1.3; }
+  .options button:nth-child(3):has(+ [hidden]) { grid-column:1 / -1; }
   .panel { margin-top:8px; }
   [hidden] { display:none !important; }
 </style>
@@ -624,14 +625,12 @@
   // שמירה כאפליקציה: באנדרואיד הדפדפן מציע התקנה, ובאייפון אין דרך כזאת אז מסבירים
   var installEvent = null;
   var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  $("install").hidden = standalone;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  $("install").hidden = standalone || ios; // באייפון אתר לא יכול להתקין את עצמו
   window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); installEvent = ev; });
   window.addEventListener("appinstalled", function () { $("install").hidden = true; $("installHelp").hidden = true; track("installed"); });
   function installSteps() {
-    var ua = navigator.userAgent;
-    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    if (ios) return "באייפון: לוחצים על כפתור השיתוף של הדפדפן, ובוחרים \"הוספה למסך הבית\". אם נכנסתם מתוך וואטסאפ, פתחו קודם את הדף ב-Safari.";
-    if (/Android/.test(ua)) return "באנדרואיד: פותחים את תפריט הדפדפן, ובוחרים \"הוספה למסך הבית\" או \"התקנת אפליקציה\". אם נכנסתם מתוך וואטסאפ, פתחו קודם את הדף בדפדפן.";
+    if (/Android/.test(navigator.userAgent)) return "באנדרואיד: פותחים את תפריט הדפדפן, ובוחרים \"הוספה למסך הבית\" או \"התקנת אפליקציה\". אם נכנסתם מתוך וואטסאפ, פתחו קודם את הדף בדפדפן.";
     return "בתפריט הדפדפן בוחרים \"התקנה\" או \"הוספה למסך הבית\". במחשב אפשר גם לשמור את הדף בסימניות.";
   }
   $("install").addEventListener("click", function () {
