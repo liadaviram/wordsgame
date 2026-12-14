@@ -146,17 +146,21 @@
     link: { name: "חוט מקשר", rule: "מילה אחת משלימה ארבעה צירופים." }
   };
   // להפעלה ממלאים: מפתח מ-web3forms.com, וקוד אתר מ-goatcounter.com
-  var CONFIG = { contactKey: "462f51d9-8bd8-4ed3-b3c2-cd702ff2049c", analyticsCode: "" };
+  var CONFIG = { contactKey: "462f51d9-8bd8-4ed3-b3c2-cd702ff2049c", analyticsCode: "tagidu-mila" };
   // מדידה ושליחה רק באתר הציבורי, כדי שבדיקות מקומיות לא ייספרו
   var LIVE = /github\.io$/.test(location.hostname);
+  var waiting = [];
   function track(name) {
-    if (LIVE && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, event: true });
+    if (!LIVE || !CONFIG.analyticsCode) return;
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, event: true });
+    else waiting.push(name);
   }
   if (LIVE && CONFIG.analyticsCode) {
     var gc = document.createElement("script");
     gc.async = true;
     gc.src = "https://gc.zgo.at/count.js";
     gc.setAttribute("data-goatcounter", "https://" + CONFIG.analyticsCode + ".goatcounter.com/count");
+    gc.onload = function () { waiting.splice(0).forEach(track); };
     document.body.appendChild(gc);
   }
 
