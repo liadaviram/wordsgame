@@ -3,21 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>תגידו מילה</title>
+<title>קינקג'ו: תגידו מילה</title>
 <meta name="claude:search" content="שלוש חידות מילים יומיות בעברית: מי אני, כפל פנים וחוט מקשר. בכל חידה ארבעה רמזים, מהקשה לקל. מותאם לקוראי מסך כמו VoiceOver ו-TalkBack.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap">
 <style>
-  :root { --bg:#0e0b1f; --fg:#fff; --card:#1d1838; --line:#9d93c9; --accent:#c6ff4a; --ink:#110d22;
+  :root { --bg:#13231f; --fg:#fbf5e9; --card:#1f352f; --line:#93b0a3; --accent:#f2ae49; --ink:#1b1408;
           --font:"Rubik", system-ui, sans-serif; color-scheme:dark; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; background:radial-gradient(90% 40% at 80% 0%, #3b1d7a 0%, transparent 100%) no-repeat, var(--bg); color:var(--fg); font:1.1rem/1.6 var(--font); }
+  body { margin:0; min-height:100vh; background:radial-gradient(90% 40% at 80% 0%, #2f5a4c 0%, transparent 100%) no-repeat, var(--bg); color:var(--fg); font:1.1rem/1.6 var(--font); }
   main { max-width:32rem; margin:0 auto; padding:1.25rem; }
   h1, h2 { line-height:1.15; margin:0 0 .5rem; font-weight:900; letter-spacing:-.02em; }
   h1 { font-size:2rem; }
   h2 { font-size:1.5rem; }
   .masthead { margin:1rem 0 1.5rem; }
-  .masthead h1 { font-size:clamp(2.6rem, 13vw, 3.8rem); background:linear-gradient(90deg,#c6ff4a,#3ee6d0); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .masthead p { margin:0; color:#cfc8f0; }
+  .masthead h1 { font-size:clamp(2.6rem, 13vw, 3.8rem); background:linear-gradient(90deg,#f2ae49,#ffd58a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .masthead p { margin:0; color:#cfdcd3; }
+  .masthead h1 small { display:block; font-size:1.35rem; letter-spacing:0; color:var(--fg); -webkit-text-fill-color:var(--fg); }
+  .masthead { text-align:center; }
+  .mascot { display:block; width:min(10rem, 42vw); height:auto; aspect-ratio:1; border-radius:50%; margin:0 auto .75rem; border:.3rem solid var(--accent); }
+  .mascot.small { width:7rem; }
   button, input { font:inherit; width:100%; min-height:3.5rem; border-radius:2rem; }
   button { border:0; background:var(--card); color:var(--fg); margin-bottom:.7rem; cursor:pointer; font-weight:600; }
   button.primary { background:var(--accent); color:var(--ink); font-weight:900; }
@@ -26,11 +30,11 @@
   .tile strong { display:block; font-size:1.9rem; font-weight:900; line-height:1.2; }
   .tile span { display:block; font-weight:400; }
   .tile .status { font-weight:600; margin-top:.8rem; display:inline-block; background:#ffffffb3; border-radius:2rem; padding:.1rem .8rem; }
-  #tile-who { background:linear-gradient(135deg,#ff8fc7,#ffb26b); }
-  #tile-double { background:linear-gradient(135deg,#6ee7ff,#a5a0ff); }
-  #tile-link { background:linear-gradient(135deg,#d8ff5c,#3ee6b0); }
-  #mic { display:block; width:9rem; height:9rem; border-radius:50%; margin:1rem auto; font-size:1.35rem; line-height:1.3; background:linear-gradient(135deg,#d8ff5c,#3ee6d0); color:var(--ink); font-weight:900; box-shadow:0 0 0 .6rem #c6ff4a26; }
-  #mic.listening { background:linear-gradient(135deg,#ff8fc7,#ffb26b); animation:pulse 1s infinite; }
+  #tile-who { background:linear-gradient(135deg,#f4a07a,#f6c177); }
+  #tile-double { background:linear-gradient(135deg,#8fd0c8,#a9c6e8); }
+  #tile-link { background:linear-gradient(135deg,#f6d365,#c5d98a); }
+  #mic { display:block; width:9rem; height:9rem; border-radius:50%; margin:1rem auto; font-size:1.35rem; line-height:1.3; background:linear-gradient(135deg,#ffd58a,#f2ae49); color:var(--ink); font-weight:900; box-shadow:0 0 0 .6rem #f2ae4933; }
+  #mic.listening { background:linear-gradient(135deg,#f4a07a,#f6c177); animation:pulse 1s infinite; }
   input { padding:0 1.25rem; border:2px solid var(--line); background:var(--card); color:var(--fg); margin-bottom:.7rem; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
   label { display:block; font-weight:600; margin-bottom:.3rem; }
@@ -58,7 +62,7 @@
   @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
   @keyframes pop { from { transform:scale(.7); } 70% { transform:scale(1.04); } to { transform:scale(1); } }
   @keyframes shake { 25% { transform:translateX(-.6rem); } 75% { transform:translateX(.6rem); } }
-  @keyframes pulse { 50% { box-shadow:0 0 0 1.4rem #ff8fc726; } }
+  @keyframes pulse { 50% { box-shadow:0 0 0 1.4rem #f4a07a33; } }
   .pop { animation:pop .4s ease-out; }
   .shake { animation:shake .25s 2; }
   @media (prefers-reduced-motion: reduce) { .pop, .shake, #mic.listening { animation:none; } .confetti { display:none; } }
@@ -69,7 +73,8 @@
 <main>
   <div id="home" hidden>
     <header class="masthead">
-      <h1 id="homeTitle" tabindex="-1">תגידו מילה</h1>
+      <img class="mascot" src="mascot.jpg" alt="" width="600" height="600">
+      <h1 id="homeTitle" tabindex="-1">קינקג'ו<span class="sr">:</span> <small>תגידו מילה</small></h1>
       <p id="date"></p>
     </header>
     <section id="dayDone" hidden>
@@ -117,6 +122,7 @@
     </div>
 
     <section id="result" hidden>
+      <img class="mascot small" src="mascot.jpg" alt="" width="600" height="600">
       <p id="big" aria-hidden="true"></p>
       <h2 id="resultTitle" tabindex="-1"></h2>
       <p id="outro"></p>
@@ -290,7 +296,7 @@
     current = null;
     $("game").hidden = true;
     $("home").hidden = false;
-    document.title = "תגידו מילה";
+    document.title = "קינקג'ו: תגידו מילה";
     $("date").textContent = "3 מילים ביום. " + dateText(today);
     $("tiles").textContent = "";
     var done = 0, points = 0;
@@ -361,7 +367,7 @@
     stopListening();
     $("home").hidden = true;
     $("game").hidden = false;
-    document.title = TYPES[type].name + " תגידו מילה";
+    document.title = TYPES[type].name + " קינקג'ו";
     $("gameTitle").textContent = TYPES[type].name;
     $("about").textContent = TYPES[type].rule + " החידה של " + dateText(day) + ".";
     $("hints").textContent = "";
@@ -377,7 +383,7 @@
 
   function showResult() {
     var e = state[current.id], p = current.data;
-    $("big").textContent = e.won ? p.answer : "🙈";
+    $("big").textContent = e.won ? p.answer : "🫣";
     $("resultTitle").textContent = e.won
       ? RANKS[e.shown - 1] + " " + p.answer + ". פתרתם ברמז " + ORDINAL[e.shown - 1] + ", " + e.points + " נקודות."
       : "המילה הייתה: " + p.answer + ".";
@@ -553,7 +559,7 @@
       });
     } else copy();
   }
-  var INTRO = "תגידו מילה: משחק יומי שבו מנחשים 3 מילים לפי רמזים, ואפשר לענות בקול.";
+  var INTRO = "קינקג'ו: משחק יומי שבו מנחשים 3 מילים לפי רמזים, ואפשר לענות בקול.";
   function summary(day) {
     var solved = 0, points = 0;
     ORDER.forEach(function (t) {
@@ -610,7 +616,7 @@
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ access_key: CONFIG.contactKey, subject: "הודעה מתגידו מילה", message: text, email: $("replyTo").value.trim() || undefined })
+      body: JSON.stringify({ access_key: CONFIG.contactKey, subject: "הודעה מקינקג'ו", message: text, email: $("replyTo").value.trim() || undefined })
     }).then(function (r) { return r.json(); }).then(function (data) {
       if (!data.success) throw new Error();
       $("contactForm").reset();
