@@ -29,7 +29,7 @@
   #tile-who { background:linear-gradient(135deg,#ff8fc7,#ffb26b); }
   #tile-double { background:linear-gradient(135deg,#6ee7ff,#a5a0ff); }
   #tile-link { background:linear-gradient(135deg,#d8ff5c,#3ee6b0); }
-  #mic { display:block; width:11rem; height:11rem; border-radius:50%; margin:1rem auto; font-size:1.35rem; line-height:1.3; background:linear-gradient(135deg,#d8ff5c,#3ee6d0); color:var(--ink); font-weight:900; box-shadow:0 0 0 .6rem #c6ff4a26; }
+  #mic { display:block; width:9rem; height:9rem; border-radius:50%; margin:1rem auto; font-size:1.35rem; line-height:1.3; background:linear-gradient(135deg,#d8ff5c,#3ee6d0); color:var(--ink); font-weight:900; box-shadow:0 0 0 .6rem #c6ff4a26; }
   #mic.listening { background:linear-gradient(135deg,#ff8fc7,#ffb26b); animation:pulse 1s infinite; }
   input { padding:0 1.25rem; border:2px solid var(--line); background:var(--card); color:var(--fg); margin-bottom:.7rem; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
@@ -45,9 +45,6 @@
   #result, #dayDone { text-align:center; border-radius:1.75rem; padding:1.25rem; margin-bottom:1rem; background:var(--card); }
   #big { font-size:3.8rem; font-weight:900; line-height:1.2; margin:0; color:var(--accent); }
   textarea { width:100%; font:inherit; min-height:7rem; background:var(--card); color:var(--fg); border-radius:1rem; }
-  #shareMenu { text-align:center; margin-bottom:1rem; }
-  #shareMenu a { display:block; min-height:3.5rem; line-height:3.5rem; border-radius:2rem; margin-bottom:.7rem; background:var(--card); border:2px solid var(--line); color:var(--fg); font-weight:600; text-decoration:none; }
-  #shareMenu #toWhatsapp { background:#25d366; border-color:#25d366; color:var(--ink); font-weight:900; }
   details { margin:1rem 0; }
   .after { margin-top:2.5rem; }
   .confetti { position:fixed; top:-1rem; width:.6rem; height:1rem; pointer-events:none; animation:fall linear forwards; }
@@ -90,7 +87,7 @@
     <div id="play">
       <button type="button" id="mic" hidden>לענות בקול</button>
       <form id="form">
-        <label for="guess">הניחוש שלכם</label>
+        <label for="guess" id="guessLabel">הניחוש שלכם</label>
         <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button type="submit" class="primary">לנחש</button>
       </form>
@@ -98,7 +95,6 @@
       <p id="noVoice">בדפדפן הזה אין מענה קולי. אפשר להקליד, או להשתמש במיקרופון של המקלדת.</p>
       <button type="button" id="more"></button>
       <button type="button" id="reveal">לוותר ולגלות את המילה</button>
-      <button type="button" id="typeInstead" hidden>להקליד במקום</button>
     </div>
 
     <section id="result" hidden>
@@ -116,15 +112,6 @@
     </div>
   </div>
 
-  <section id="shareMenu" aria-labelledby="shareTitle" hidden>
-    <h2 id="shareTitle" tabindex="-1">איפה לשתף?</h2>
-    <a id="toWhatsapp" target="_blank" rel="noopener">וואטסאפ</a>
-    <a id="toTelegram" target="_blank" rel="noopener">טלגרם</a>
-    <a id="toSms" target="_blank" rel="noopener">הודעת SMS</a>
-    <a id="toMail" target="_blank" rel="noopener">מייל</a>
-    <button type="button" id="toOther" hidden>אפליקציה אחרת</button>
-    <button type="button" id="toCopy">להעתיק את הטקסט</button>
-  </section>
   <p id="shareStatus" role="status" aria-live="polite"></p>
   <textarea id="shareText" aria-label="טקסט לשיתוף" readonly hidden></textarea>
 </main>
@@ -231,7 +218,6 @@
     var m = /^#d(\d+)-(who|double|link)$/.exec(location.hash);
     $("shareStatus").textContent = "";
     $("shareText").hidden = true;
-    $("shareMenu").hidden = true;
     if (m && +m[1] >= 1 && +m[1] <= today) openPuzzle(+m[1], m[2]);
     else openHome();
     window.scrollTo(0, 0);
@@ -391,15 +377,11 @@
   var Recognition = window.self === window.top && (window.SpeechRecognition || window.webkitSpeechRecognition);
   var listening = null;
 
-  function showTyping(open) {
-    $("form").hidden = !open;
-    $("typeInstead").hidden = open || !Recognition;
-  }
   function voiceOff(message) {
     Recognition = null;
     $("mic").hidden = true;
     $("noVoice").hidden = false;
-    showTyping(true);
+    $("guessLabel").textContent = "הניחוש שלכם";
     announce($("feedback"), message);
   }
   function stopListening() {
@@ -444,15 +426,9 @@
       $("mic").classList.add("listening");
     } catch (e) { voiceOff("המענה הקולי לא זמין כאן. אפשר להקליד."); }
   });
-  $("typeInstead").addEventListener("click", function () {
-    stopListening();
-    showTyping(true);
-    $("guess").focus();
-  });
-
   $("mic").hidden = !Recognition;
   $("noVoice").hidden = !!Recognition;
-  showTyping(!Recognition);
+  if (Recognition) $("guessLabel").textContent = "או להקליד";
 
   $("more").addEventListener("click", function () {
     var e = state[current.id];
@@ -471,52 +447,49 @@
   });
 
   /* שיתוף */
-  // פותח רשימת אפליקציות מתחת לכפתור שנלחץ
-  var shareText = "";
-  function share(text, button) {
-    shareText = text;
-    var t = encodeURIComponent(text);
-    var link = text.split("\n").pop();
-    var message = encodeURIComponent(text.slice(0, -link.length).trim());
-    $("toWhatsapp").href = "https://wa.me/?text=" + t;
-    $("toTelegram").href = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + message;
-    $("toSms").href = "sms:?&body=" + t;
-    $("toMail").href = "mailto:?subject=" + encodeURIComponent("תגידו מילה") + "&body=" + t;
-    // תפריט השיתוף של הטלפון לא זמין בתוך מסגרת
-    $("toOther").hidden = !(navigator.share && window.self === window.top);
+  // פותח את חלון השיתוף של הטלפון; אם אין כזה, מעתיק את ההודעה
+  function share(text) {
     $("shareStatus").textContent = "";
     $("shareText").hidden = true;
-    button.parentNode.insertBefore($("shareMenu"), button.nextSibling);
-    $("shareMenu").hidden = false;
-    $("shareTitle").focus();
-  }
-  $("toOther").addEventListener("click", function () {
-    navigator.share({ text: shareText }).catch(function () {});
-  });
-  $("toCopy").addEventListener("click", function () {
     function manual() {
-      $("shareText").value = shareText;
+      $("shareText").value = text;
       $("shareText").hidden = false;
       $("shareText").focus();
       $("shareText").select();
-      announce($("shareStatus"), "לא הצלחתי להעתיק אוטומטית. הטקסט מסומן, אפשר להעתיק אותו.");
+      announce($("shareStatus"), "לא הצלחתי להעתיק אוטומטית. ההודעה מסומנת, אפשר להעתיק אותה.");
     }
-    if (!navigator.clipboard) { manual(); return; }
-    navigator.clipboard.writeText(shareText).then(function () {
-      announce($("shareStatus"), "הועתק עם קישור.");
-    }, manual);
-  });
-  function result(e) {
-    return e.won ? "פתרתי ברמז " + ORDINAL[e.shown - 1] : "לא פתרתי";
+    function copy() {
+      if (!navigator.clipboard) { manual(); return; }
+      navigator.clipboard.writeText(text).then(function () {
+        announce($("shareStatus"), "ההודעה הועתקה. אפשר להדביק אותה בכל אפליקציה.");
+      }, manual);
+    }
+    if (navigator.share && window.self === window.top) {
+      navigator.share({ text: text }).catch(function (err) {
+        if (!err || err.name !== "AbortError") copy();
+      });
+    } else copy();
+  }
+  var INTRO = "תגידו מילה: משחק יומי שבו מנחשים 3 מילים לפי רמזים, ואפשר לענות בקול.";
+  function summary(day) {
+    var solved = 0, points = 0;
+    ORDER.forEach(function (t) {
+      var e = entry(day, t);
+      if (e && e.won) { solved++; points += e.points; }
+    });
+    var when = day === today ? "היום" : "ב" + dateText(day);
+    if (!solved) return when + " המילים ניצחו אותי.";
+    return when + " פתרתי " + solved + " מתוך 3 ואספתי " + points + " נקודות.";
   }
   $("share").addEventListener("click", function () {
     var e = state[current.id];
-    share("תגידו מילה, " + TYPES[current.type].name + " " + dateText(current.day) + ".\n" +
-      result(e) + ". תצליחו יותר?\n" + PUBLIC_URL + "#" + current.id, this);
+    var dare = !e.won ? "לא פיצחתי את \"" + TYPES[current.type].name + "\". תצליחו איפה שנכשלתי?"
+      : e.shown === 1 ? "את \"" + TYPES[current.type].name + "\" פתרתי כבר ברמז הראשון. תצליחו גם?"
+      : "את \"" + TYPES[current.type].name + "\" פתרתי ברמז " + ORDINAL[e.shown - 1] + ". תצליחו עם פחות?";
+    share(INTRO + "\n" + summary(current.day) + " " + dare + "\n" + PUBLIC_URL + "#" + current.id);
   });
   $("shareDay").addEventListener("click", function () {
-    var lines = ORDER.map(function (t) { return TYPES[t].name + ": " + result(entry(today, t)); });
-    share("תגידו מילה, " + dateText(today) + ".\n" + lines.join("\n") + "\n" + PUBLIC_URL, this);
+    share(INTRO + "\n" + summary(today) + " תצליחו לעקוף אותי?\n" + PUBLIC_URL);
   });
 
   function showSound() {
