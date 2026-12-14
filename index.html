@@ -7,6 +7,11 @@
 <meta name="claude:search" content="שלוש חידות מילים יומיות בעברית: מי אני, כפל פנים וחוט מקשר. בכל חידה ארבעה רמזים, מהקשה לקל. מותאם לקוראי מסך כמו VoiceOver ו-TalkBack.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700&family=Rubik:wght@400;600;700;800;900&display=swap">
 <meta name="theme-color" content="#f8f5ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="קינקג'ו">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
   :root { --bg:#f8f5ea; --fg:#183b30; --muted:#475b50; --card:#fffcf4; --soft:#eaf0e1; --line:#6b7f74; --edge:#dbded0; --accent:#173a30; --on:#fff4da; --gold:#ffca69;
           --font:"Rubik", system-ui, sans-serif; --text:"Heebo", "Rubik", system-ui, sans-serif; color-scheme:light; }
@@ -75,8 +80,9 @@
   #homeStats .numbers span { display:flex; flex-direction:column; align-items:center; gap:2px; padding:0; background:none; }
   #homeStats .numbers b { font-size:1.3125rem; font-weight:700; line-height:25px; }
   #homeStats .numbers small { font-size:.8125rem; font-weight:500; line-height:17px; color:var(--muted); }
-  .options { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:20px; padding-top:9px; border-top:1px solid var(--edge); }
+  .options { display:grid; grid-template-columns:auto auto; justify-content:space-between; gap:4px 12px; margin-top:20px; padding-top:9px; border-top:1px solid var(--edge); }
   .options button { display:flex; align-items:center; gap:4px; width:auto; min-height:44px; margin:0; padding:0; border:0; border-radius:12px; background:none; font-size:.8125rem; font-weight:700; }
+  .options button:nth-child(even) { justify-self:end; }
   .panel { margin-top:8px; }
   [hidden] { display:none !important; }
 </style>
@@ -107,7 +113,11 @@
       <button type="button" id="sound"><img src="assets/mute.svg" alt="" width="15" height="15"><span></span></button>
       <button type="button" id="helpToggle" aria-expanded="false" aria-controls="help"><img src="assets/help.svg" alt="" width="15" height="15">איך משחקים</button>
       <button type="button" id="contactToggle" aria-expanded="false" aria-controls="contact" hidden><img src="assets/mail.svg" alt="" width="15" height="15">יצירת קשר</button>
+      <button type="button" id="install" aria-controls="installHelp"><img src="assets/install.svg" alt="" width="15" height="15">הוספה למסך הבית</button>
     </div>
+    <section id="installHelp" class="panel" aria-label="הוספה למסך הבית" hidden>
+      <p id="installText" tabindex="-1"></p>
+    </section>
     <p id="soundStatus" class="sr" role="status" aria-live="polite"></p>
     <section id="help" class="panel" aria-label="איך משחקים" hidden>
       <p>כל יום שלוש חידות, ובכל אחת מחפשים מילה אחת לפי ארבעה רמזים, מהקשה לקל. ניחוש שגוי לא מוריד נקודות. פתרון ברמז הראשון שווה 100 נקודות, בשני 75, בשלישי 50 וברביעי 25.</p>
@@ -611,6 +621,28 @@
   }
   toggle("helpToggle", "help");
   toggle("contactToggle", "contact");
+
+  // שמירה כאפליקציה: באנדרואיד הדפדפן מציע התקנה, ובאייפון אין דרך כזאת אז מסבירים
+  var installEvent = null;
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  $("install").hidden = standalone;
+  window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); installEvent = ev; });
+  window.addEventListener("appinstalled", function () { $("install").hidden = true; $("installHelp").hidden = true; track("installed"); });
+  function installSteps() {
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) return "באייפון: לוחצים על כפתור השיתוף של הדפדפן, ובוחרים \"הוספה למסך הבית\". אם נכנסתם מתוך וואטסאפ, פתחו קודם את הדף ב-Safari.";
+    if (/Android/.test(ua)) return "באנדרואיד: פותחים את תפריט הדפדפן, ובוחרים \"הוספה למסך הבית\" או \"התקנת אפליקציה\". אם נכנסתם מתוך וואטסאפ, פתחו קודם את הדף בדפדפן.";
+    return "בתפריט הדפדפן בוחרים \"התקנה\" או \"הוספה למסך הבית\". במחשב אפשר גם לשמור את הדף בסימניות.";
+  }
+  $("install").addEventListener("click", function () {
+    track("install-click");
+    if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+    var open = $("installHelp").hidden;
+    $("installHelp").hidden = !open;
+    $("install").setAttribute("aria-expanded", open);
+    if (open) { $("installText").textContent = installSteps(); $("installText").focus(); $("installHelp").scrollIntoView({ block: "nearest" }); }
+  });
   $("sound").addEventListener("click", function () {
     soundOn = !soundOn; save("kl-sound", soundOn); showSound(); play("hint"); announce($("soundStatus"), $("sound").textContent);
   });
