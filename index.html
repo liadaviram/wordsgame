@@ -22,6 +22,11 @@
   button, input { font:inherit; width:100%; min-height:3.5rem; border-radius:2rem; }
   button { border:1px solid var(--edge); background:var(--card); color:var(--fg); margin-bottom:.7rem; cursor:pointer; font-weight:600; }
   button.primary { background:var(--gold); border-color:var(--gold); color:var(--fg); font-weight:900; }
+  .puzzle-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; padding:14px 18px; border-radius:25px; background:var(--accent); }
+  .puzzle-head h1 { margin:0; color:var(--on); font-size:1.75rem; letter-spacing:0; }
+  .puzzle-head .badge { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:13px; background:#fbe7b9; }
+  #game[data-type="double"] .badge { background:#f1e1f1; }
+  #game[data-type="link"] .badge { background:#e1ead9; }
   #worth { margin:0 0 .75rem; padding:.5rem 1rem; border-radius:17px; background:#fff1cf; border:1px solid #f0d58f; font-size:1rem; font-weight:700; line-height:1.4; text-align:center; }
   .field { display:flex; gap:.5rem; margin-bottom:.7rem; }
   .field input { flex:1; min-width:0; margin:0; }
@@ -134,7 +139,10 @@
   </div>
 
   <div id="game" hidden>
-    <h1 id="gameTitle"></h1>
+    <header class="puzzle-head">
+      <span class="badge"><img id="gameIcon" src="assets/who.svg" alt="" width="25" height="25"></span>
+      <h1 id="gameTitle"></h1>
+    </header>
     <ol id="hints" aria-label="רמזים"></ol>
 
     <div id="play">
@@ -395,6 +403,8 @@
     $("game").hidden = false;
     document.title = TYPES[type].name + " קינקג'ו";
     $("gameTitle").textContent = TYPES[type].name;
+    $("game").dataset.type = type;
+    $("gameIcon").src = "assets/" + type + ".svg";
     $("about").textContent = TYPES[type].rule + " החידה של " + dateText(day) + ".";
     $("hints").textContent = "";
     $("guess").value = "";
