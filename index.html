@@ -27,10 +27,8 @@
   .puzzle-head .badge { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:13px; background:#fbe7b9; }
   #game[data-type="double"] .badge { background:#f1e1f1; }
   #game[data-type="link"] .badge { background:#d5ecf6; }
-  #game { --tone:#e0a93b; }
-  #game[data-type="double"] { --tone:#b184b1; }
-  #game[data-type="link"] { --tone:#5fb0d0; }
-  #worth { margin:0 0 .75rem; padding:.5rem 1rem; border-radius:17px; background:#fff1cf; border:1px solid #f0d58f; font-size:1rem; font-weight:700; line-height:1.4; text-align:center; }
+  .worth { margin-inline-start:auto; flex:none; padding:4px 12px; border-radius:99px; background:var(--gold); color:var(--fg); font-size:.8125rem; font-weight:700; line-height:1.2; text-align:center; }
+  .worth b { display:block; font-family:var(--font); font-size:1.25rem; font-weight:800; line-height:1.1; }
   .field { display:flex; gap:.5rem; margin-bottom:.7rem; }
   .field input { flex:1; min-width:0; margin:0; }
   #mic { flex:none; display:grid; place-items:center; width:3.5rem; min-height:3.5rem; height:3.5rem; margin:0; padding:0; border:2px solid var(--line); border-radius:50%; background:var(--card); color:var(--fg); }
@@ -50,7 +48,7 @@
   #result, #dayDone { text-align:center; border-radius:17px; padding:1.25rem; margin-bottom:1rem; background:var(--soft); border:1px solid #d8e3d0; }
   #big { font-size:3.8rem; font-weight:900; line-height:1.2; margin:0; color:var(--accent); }
   textarea { width:100%; font:inherit; min-height:7rem; background:var(--card); color:var(--fg); border-radius:1rem; }
-  #hints li { font-size:1.2rem; border:1px solid var(--edge); border-inline-start:6px solid var(--tone); }
+  #hints li { font-size:1.2rem; border:1px solid var(--edge); }
   textarea#message { min-height:8rem; padding:1rem; border:2px solid var(--line); margin-bottom:.7rem; }
   details { margin:1rem 0; }
   .after { margin-top:2.5rem; }
@@ -145,18 +143,18 @@
     <header class="puzzle-head">
       <span class="badge"><img id="gameIcon" src="assets/who.svg" alt="" width="25" height="25"></span>
       <h1 id="gameTitle"></h1>
+      <span id="worth" class="worth" aria-hidden="true"></span>
     </header>
     <ol id="hints" aria-label="רמזים"></ol>
 
     <div id="play">
-      <p id="worth"></p>
       <form id="form">
         <label for="guess" id="guessLabel">הניחוש שלכם</label>
         <div class="field">
           <button type="button" id="mic" aria-label="לענות בקול" hidden></button>
           <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         </div>
-        <button type="submit" class="primary">לנחש</button>
+        <button type="submit" id="guessBtn" class="primary">לנחש</button>
       </form>
       <p id="feedback" role="status" aria-live="polite"></p>
       <p id="noVoice">בדפדפן הזה אין מענה קולי. אפשר להקליד, או להשתמש במיקרופון של המקלדת.</p>
@@ -391,7 +389,15 @@
 
   function updateMore(shown) {
     $("more").hidden = shown >= 4;
-    $("worth").textContent = "פתרון עכשיו: " + POINTS[shown - 1] + " נקודות";
+    // לרואים: שבב בכותרת. לקורא מסך: הניקוד חלק משם הכפתור, בלי שורה נוספת להקריא
+    var pts = POINTS[shown - 1];
+    var chip = $("worth");
+    if (chip.dataset.pts !== String(pts)) {
+      chip.dataset.pts = pts;
+      chip.innerHTML = "<b>" + pts + "</b>נקודות";
+      replay(chip, "pop");
+    }
+    $("guessBtn").setAttribute("aria-label", "לנחש, פתרון עכשיו שווה " + pts + " נקודות");
     if (shown < 4) $("more").textContent = "לרמז הבא, פתרון יהיה שווה " + POINTS[shown];
   }
 
@@ -416,6 +422,7 @@
     updateMore(e.shown);
     showHint($("hints").lastChild);
     $("play").hidden = e.done;
+    $("worth").hidden = e.done;
     $("result").hidden = !e.done;
     if (e.done) showResult();
   }
@@ -451,6 +458,7 @@
       save("tl-streak", streak);
     }
     $("play").hidden = true;
+    $("worth").hidden = true;
     $("result").hidden = false;
     showResult();
     replay($("result"), "pop");
