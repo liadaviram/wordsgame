@@ -41,19 +41,7 @@
   #result, #dayDone { text-align:center; border-radius:17px; padding:1.25rem; margin-bottom:1rem; background:var(--soft); border:1px solid #d8e3d0; }
   #big { font-size:3.8rem; font-weight:900; line-height:1.2; margin:0; color:var(--accent); }
   textarea { width:100%; font:inherit; min-height:7rem; background:var(--card); color:var(--fg); border-radius:1rem; }
-  #game { --tint:#fbe7b9; --tone:#d9a63f; }
-  #game[data-type="double"] { --tint:#f1e1f1; --tone:#a876a8; }
-  #game[data-type="link"] { --tint:#e1ead9; --tone:#7d9f76; }
-  .puzzle-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; padding:14px 18px; border-radius:25px; background:var(--accent); }
-  .puzzle-head h1 { margin:0; color:var(--on); font-size:1.75rem; letter-spacing:0; }
-  .puzzle-head .badge { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:13px; background:var(--tint); }
-  #hints li { font-size:1.2rem; background:var(--tint); border:1px solid transparent; border-inline-start:6px solid var(--tone); }
-  #hints li:last-child { border-color:var(--tone); }
-  #result { background:var(--tint); border-color:var(--tone); }
-  #big { color:var(--fg); }
-  #mic { border-color:var(--tone); background:var(--tint); }
-  #mic.listening { background:var(--gold); border-color:var(--gold); }
-  #dots span.now { background:var(--tone); }
+  #hints li { font-size:1.2rem; border:1px solid var(--edge); }
   textarea#message { min-height:8rem; padding:1rem; border:2px solid var(--line); margin-bottom:.7rem; }
   details { margin:1rem 0; }
   .after { margin-top:2.5rem; }
@@ -145,10 +133,7 @@
   </div>
 
   <div id="game" hidden>
-    <header class="puzzle-head">
-      <span class="badge"><img id="gameIcon" src="assets/who.svg" alt="" width="25" height="25"></span>
-      <h1 id="gameTitle"></h1>
-    </header>
+    <h1 id="gameTitle"></h1>
     <ol id="hints" aria-label="רמזים"></ol>
 
     <div id="play">
@@ -407,8 +392,6 @@
     $("game").hidden = false;
     document.title = TYPES[type].name + " קינקג'ו";
     $("gameTitle").textContent = TYPES[type].name;
-    $("game").dataset.type = type;
-    $("gameIcon").src = "assets/" + type + ".svg";
     $("about").textContent = TYPES[type].rule + " החידה של " + dateText(day) + ".";
     $("hints").textContent = "";
     $("guess").value = "";
