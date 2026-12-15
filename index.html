@@ -21,7 +21,8 @@
   h2 { font-size:1.5rem; }
   button, input { font:inherit; width:100%; min-height:3.5rem; border-radius:2rem; }
   button { border:1px solid var(--edge); background:var(--card); color:var(--fg); margin-bottom:.7rem; cursor:pointer; font-weight:600; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:900; }
+  button.primary { background:var(--gold); border-color:var(--gold); color:var(--fg); font-weight:900; }
+  #worth { margin:0 0 .75rem; padding:.5rem 1rem; border-radius:17px; background:#fff1cf; border:1px solid #f0d58f; font-size:1rem; font-weight:700; line-height:1.4; text-align:center; }
   .field { display:flex; gap:.5rem; margin-bottom:.7rem; }
   .field input { flex:1; min-width:0; margin:0; }
   #mic { flex:none; display:grid; place-items:center; width:3.5rem; min-height:3.5rem; height:3.5rem; margin:0; padding:0; border:2px solid var(--line); border-radius:50%; background:var(--card); color:var(--fg); }
@@ -137,6 +138,7 @@
     <ol id="hints" aria-label="רמזים"></ol>
 
     <div id="play">
+      <p id="worth"></p>
       <form id="form">
         <label for="guess" id="guessLabel">הניחוש שלכם</label>
         <div class="field">
@@ -378,6 +380,7 @@
 
   function updateMore(shown) {
     $("more").hidden = shown >= 4;
+    $("worth").textContent = "פתרון עכשיו שווה " + POINTS[shown - 1] + " נקודות" + (shown < 4 ? ". כל רמז נוסף מוריד את הניקוד." : ".");
     if (shown < 4) $("more").textContent = "לרמז הבא, פתרון יהיה שווה " + POINTS[shown];
   }
 
