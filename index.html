@@ -380,7 +380,7 @@
 
   function updateMore(shown) {
     $("more").hidden = shown >= 4;
-    $("worth").textContent = "פתרון עכשיו שווה " + POINTS[shown - 1] + " נקודות" + (shown < 4 ? ". כל רמז נוסף מוריד את הניקוד." : ".");
+    $("worth").textContent = "פתרון עכשיו: " + POINTS[shown - 1] + " נקודות";
     if (shown < 4) $("more").textContent = "לרמז הבא, פתרון יהיה שווה " + POINTS[shown];
   }
 
