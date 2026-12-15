@@ -22,8 +22,10 @@
   button, input { font:inherit; width:100%; min-height:3.5rem; border-radius:2rem; }
   button { border:1px solid var(--edge); background:var(--card); color:var(--fg); margin-bottom:.7rem; cursor:pointer; font-weight:600; }
   button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:900; }
-  #mic { display:flex; align-items:center; justify-content:center; gap:.5rem; width:100%; min-height:3.25rem; margin:1rem 0 .5rem; border:1px solid var(--line); border-radius:2rem; background:var(--card); color:var(--fg); font-size:1rem; font-weight:600; }
-  #mic::before { content:""; width:1.1rem; height:1.1rem; background:currentColor; -webkit-mask:url(assets/mic.svg) center/contain no-repeat; mask:url(assets/mic.svg) center/contain no-repeat; }
+  .field { display:flex; gap:.5rem; margin-bottom:.7rem; }
+  .field input { flex:1; min-width:0; margin:0; }
+  #mic { flex:none; display:grid; place-items:center; width:3.5rem; min-height:3.5rem; height:3.5rem; margin:0; padding:0; border:2px solid var(--line); border-radius:50%; background:var(--card); color:var(--fg); }
+  #mic::before { content:""; width:1.5rem; height:1.5rem; background:currentColor; -webkit-mask:url(assets/mic.svg) center/contain no-repeat; mask:url(assets/mic.svg) center/contain no-repeat; }
   #mic.listening { background:var(--gold); border-color:var(--gold); animation:pulse 1s infinite; }
   input { padding:0 1.25rem; border:2px solid var(--line); background:var(--card); color:var(--fg); margin-bottom:.7rem; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
@@ -136,10 +138,12 @@
     <ol id="hints" aria-label="רמזים"></ol>
 
     <div id="play">
-      <button type="button" id="mic" hidden>לענות בקול</button>
       <form id="form">
         <label for="guess" id="guessLabel">הניחוש שלכם</label>
-        <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <div class="field">
+          <button type="button" id="mic" aria-label="לענות בקול" hidden></button>
+          <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        </div>
         <button type="submit" class="primary">לנחש</button>
       </form>
       <p id="feedback" role="status" aria-live="polite"></p>
@@ -487,7 +491,6 @@
     Recognition = null;
     $("mic").hidden = true;
     $("noVoice").hidden = false;
-    $("guessLabel").textContent = "הניחוש שלכם";
     announce($("feedback"), message);
   }
   function stopListening() {
@@ -534,7 +537,6 @@
   });
   $("mic").hidden = !Recognition;
   $("noVoice").hidden = !!Recognition;
-  if (Recognition) $("guessLabel").textContent = "או להקליד";
 
   $("more").addEventListener("click", function () {
     var e = state[current.id];
